@@ -1,35 +1,43 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { AuthProvider, useAuth } from './context/AuthContext';
+import ProtectedRoute from './components/ProtectedRoute';
+import Navbar from './components/Navbar';
+import Login from './pages/Login';
+import Home from './pages/Home';
+import UserList from './pages/users/UserList';
+import UserForm from './pages/users/UserForm';
+import RoleList from './pages/roles/RoleList';
+import RoleForm from './pages/roles/RoleForm';
 
-function App() {
-  const [count, setCount] = useState(0)
-
-  return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.tsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
-  )
+function Layout({ children }: { children: React.ReactElement }) {
+  return <>
+    <Navbar />
+    <main>{children}</main>
+  </>;
 }
 
-export default App
+function AppRoutes() {
+  const { user } = useAuth();
+  return (
+    <Routes>
+      <Route path="/login" element={user ? <Navigate to="/" /> : <Login />} />
+      <Route path="/" element={<ProtectedRoute><Layout><Home /></Layout></ProtectedRoute>} />
+      <Route path="/users" element={<ProtectedRoute><Layout><UserList /></Layout></ProtectedRoute>} />
+      <Route path="/users/create" element={<ProtectedRoute><Layout><UserForm /></Layout></ProtectedRoute>} />
+      <Route path="/users/:id/edit" element={<ProtectedRoute><Layout><UserForm /></Layout></ProtectedRoute>} />
+      <Route path="/roles" element={<ProtectedRoute><Layout><RoleList /></Layout></ProtectedRoute>} />
+      <Route path="/roles/create" element={<ProtectedRoute><Layout><RoleForm /></Layout></ProtectedRoute>} />
+      <Route path="/roles/:id/edit" element={<ProtectedRoute><Layout><RoleForm /></Layout></ProtectedRoute>} />
+    </Routes>
+  );
+}
+
+export default function App() {
+  return (
+    <AuthProvider>
+      <BrowserRouter>
+        <AppRoutes />
+      </BrowserRouter>
+    </AuthProvider>
+  );
+}
